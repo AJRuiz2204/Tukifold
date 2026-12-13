@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "folders": [
+    {
+      "id": "8f1c2a90-3b4e-4c1d-9a7e-1f2b3c4d5e6f",
+      "name": "Pruebas",
+      "shortcutFile": "Pruebas.lnk",
+      "layout": { "mode": "auto" },
+      "items": [
+        { "id": "a1", "kind": "win32", "displayName": "Consola", "storedPath": "Consola.lnk" },
+        { "id": "a2", "kind": "packaged", "displayName": "Calculadora", "aumid": "Microsoft.WindowsCalculator_8wekyb3d8bbwe!App" },
+        { "id": "a3", "kind": "packaged", "displayName": "Bloc de notas", "aumid": "Microsoft.WindowsNotepad_8wekyb3d8bbwe!App" }
+      ]
+    }
+  ],
+  "settings": { "theme": "system" }
+}

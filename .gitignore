@@ -1,0 +1,13 @@
+bin/
+obj/
+.vs/
+*.user
+*.suo
+AppPackages/
+BundleArtifacts/
+*.msix
+*.msixupload
+*.appx
+*.pfx
+TestResults/
+artifacts/

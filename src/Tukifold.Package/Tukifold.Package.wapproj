@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Windows Application Packaging Project (MSIX). Only builds with Visual Studio's MSBuild (workload "Desktop .NET" +
+  "MSIX Packaging Tools"), NOT with dotnet build; that is why it is not in Tukifold.slnx. See README.md in this folder.
+-->
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <Configuration Condition="'$(Configuration)' == ''">Debug</Configuration>
+    <Platform Condition="'$(Platform)' == ''">x64</Platform>
+    <VisualStudioVersion Condition="'$(VisualStudioVersion)' == '' or '$(VisualStudioVersion)' &lt; '15.0'">15.0</VisualStudioVersion>
+    <WapProjPath Condition="'$(WapProjPath)'==''">$(MSBuildExtensionsPath)\Microsoft\DesktopBridge\</WapProjPath>
+  </PropertyGroup>
+  <Import Project="$(WapProjPath)\Microsoft.DesktopBridge.props" />
+
+  <!-- x64 and ARM64 only: Tukifold.Shell generates its CsWin32 code for x64/ARM64 and Windows 11 has no x86 build we target. -->
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|x64"><Configuration>Debug</Configuration><Platform>x64</Platform></ProjectConfiguration>
+    <ProjectConfiguration Include="Debug|ARM64"><Configuration>Debug</Configuration><Platform>ARM64</Platform></ProjectConfiguration>
+    <ProjectConfiguration Include="Release|x64"><Configuration>Release</Configuration><Platform>x64</Platform></ProjectConfiguration>
+    <ProjectConfiguration Include="Release|ARM64"><Configuration>Release</Configuration><Platform>ARM64</Platform></ProjectConfiguration>
+  </ItemGroup>
+
+  <PropertyGroup>
+    <ProjectGuid>533CA78E-9F3F-4118-931D-D4E9DB63D98B</ProjectGuid>
+    <!-- Packaging SDK only (the one Visual Studio 2026 installs); the apps keep their own TFM. -->
+    <TargetPlatformVersion>10.0.26100.0</TargetPlatformVersion>
+    <TargetPlatformMinVersion>10.0.22000.0</TargetPlatformMinVersion>
+    <!-- Keep MinVersion/MaxVersionTested exactly as written in Package.appxmanifest (22000 / 26100). -->
+    <AppxOSMinVersionReplaceManifestVersion>false</AppxOSMinVersionReplaceManifestVersion>
+    <AppxOSMaxVersionTestedReplaceManifestVersion>false</AppxOSMaxVersionTestedReplaceManifestVersion>
+    <DefaultLanguage>es-ES</DefaultLanguage>
+    <EntryPointProjectUniqueName>..\Tukifold.App\Tukifold.App.csproj</EntryPointProjectUniqueName>
+    <!-- Store submission: the Store signs the package, so no certificate is needed for the .msixupload. -->
+    <AppxPackageSigningEnabled>false</AppxPackageSigningEnabled>
+    <!-- .msixupload for Partner Center: a bundle with one package per platform. -->
+    <AppxBundle>Always</AppxBundle>
+    <AppxBundlePlatforms>x64|arm64</AppxBundlePlatforms>
+    <UapAppxPackageBuildMode>StoreUpload</UapAppxPackageBuildMode>
+    <GenerateAppInstallerFile>False</GenerateAppInstallerFile>
+    <!-- NuGet sees App's WPF packages against UAP and warns NU1701; this project compiles no code, so it is noise. -->
+    <NoWarn>$(NoWarn);NU1701</NoWarn>
+    <HoursBetweenUpdateChecks>0</HoursBetweenUpdateChecks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <AppxManifest Include="Package.appxmanifest">
+      <SubType>Designer</SubType>
+    </AppxManifest>
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="Images\*.png" />
+  </ItemGroup>
+
+  <!--
+    App (WPF, self-contained through the Platform condition in Tukifold.App.csproj) is the entry project: its output
+    is laid out in a "Tukifold.App\" folder of the package (checked with MSBuild 18), hence Executable="Tukifold.App\App.exe".
+  -->
+  <ItemGroup>
+    <ProjectReference Include="..\Tukifold.App\Tukifold.App.csproj" />
+  </ItemGroup>
+
+  <!--
+    Launcher is NOT a ProjectReference: a wapproj collects the normal build output of referenced projects and cannot
+    publish them, so a reference would package a framework-dependent Launcher.exe plus Launcher.dll, not the NativeAOT
+    binary ADR 0004 requires. Instead the target below runs "dotnet publish" (NativeAOT) for the current platform and
+    the result is added as content next to App.exe, which is where Launcher looks for App.exe.
+    Needs the SDK on PATH and, for ARM64 on an x64 machine, the "MSVC ARM64 build tools" component of Visual Studio.
+    Skip with /p:SkipLauncherPublish=true if artifacts\launcher\<rid>\Launcher.exe is already there.
+  -->
+  <PropertyGroup>
+    <TukifoldRid Condition="'$(Platform)' == 'ARM64'">win-arm64</TukifoldRid>
+    <TukifoldRid Condition="'$(TukifoldRid)' == ''">win-x64</TukifoldRid>
+    <LauncherProject>$(MSBuildThisFileDirectory)..\Tukifold.Launcher\Tukifold.Launcher.csproj</LauncherProject>
+    <LauncherPublishDir>$(MSBuildThisFileDirectory)..\..\artifacts\launcher\$(TukifoldRid)\</LauncherPublishDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <Content Include="$(LauncherPublishDir)Launcher.exe">
+      <!-- The wapproj lays the entry project out in a folder named after it; Launcher looks for App.exe beside itself. -->
+      <Link>Tukifold.App\Launcher.exe</Link>
+    </Content>
+  </ItemGroup>
+  <Target Name="PublishTukifoldLauncher" BeforeTargets="BeforeBuild" Condition="'$(SkipLauncherPublish)' != 'true'">
+    <Exec Command="dotnet publish &quot;$(LauncherProject)&quot; -c Release -r $(TukifoldRid) -o &quot;$(LauncherPublishDir)&quot;" />
+  </Target>
+
+  <Import Project="$(WapProjPath)\Microsoft.DesktopBridge.targets" />
+</Project>

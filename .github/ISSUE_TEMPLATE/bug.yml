@@ -1,0 +1,41 @@
+name: Error
+description: Algo no funciona como debería
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: Qué pasó y qué esperabas
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Pasos para reproducirlo
+      placeholder: "1. Crear carpeta...\n2. ..."
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Versión de Tukifold
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Versión de Windows (winver)
+      placeholder: "Windows 11 24H2, compilación 26100.xxxx"
+    validations:
+      required: true
+  - type: textarea
+    id: setup
+    attributes:
+      label: Pantallas
+      description: Número de monitores, su escala (100 %, 150 %...) y su posición. Indica si el escritorio está en OneDrive.
+  - type: textarea
+    id: log
+    attributes:
+      label: Log
+      description: Las líneas relevantes de `%LOCALAPPDATA%\Tukifold\logs`. Revisa que no tengan rutas o nombres que no quieras publicar.
+      render: text

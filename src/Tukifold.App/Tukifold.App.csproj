@@ -1,0 +1,41 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <UseWPF>true</UseWPF>
+    <AssemblyName>App</AssemblyName>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <!--
+      Main propio en Program.cs (instancia única con Mutex antes de crear la Application). App.xaml se compila como
+      Page para que el compilador de XAML no genere otro Main.
+    -->
+    <EnableDefaultApplicationDefinition>false</EnableDefaultApplicationDefinition>
+    <StartupObject>Tukifold.App.Program</StartupObject>
+    <ApplicationIcon>Assets\Tukifold.ico</ApplicationIcon>
+    <!-- WPF bindings resolve the "en-us" XmlLanguage to a culture; invariant mode makes that throw (Settings window). -->
+    <InvariantGlobalization>false</InvariantGlobalization>
+  </PropertyGroup>
+  <!--
+    Only when built by the MSIX packaging project (Platform=x64/ARM64, never AnyCPU): MSIX has no shared .NET runtime
+    package, so the app must carry its own. Plain "dotnet build" and "dotnet run" keep the framework-dependent default.
+  -->
+  <PropertyGroup Condition="'$(Platform)' == 'x64' or '$(Platform)' == 'ARM64'">
+    <RuntimeIdentifier Condition="'$(Platform)' == 'x64'">win-x64</RuntimeIdentifier>
+    <RuntimeIdentifier Condition="'$(Platform)' == 'ARM64'">win-arm64</RuntimeIdentifier>
+    <SelfContained>true</SelfContained>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Also a WPF resource so the tray icon can load it through a pack URI. -->
+    <Resource Include="Assets\Tukifold.ico" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" />
+    <PackageReference Include="H.NotifyIcon.Wpf" />
+    <PackageReference Include="Serilog" />
+    <PackageReference Include="Serilog.Sinks.File" />
+    <PackageReference Include="WPF-UI" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Tukifold.Core\Tukifold.Core.csproj" />
+    <ProjectReference Include="..\Tukifold.Shell\Tukifold.Shell.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,83 @@
+// Desktop/MonitorInfo
+MonitorFromPoint
+GetMonitorInfo
+MONITORINFO
+GetDpiForMonitor
+// Desktop/DesktopView (IFolderView only, never LVM_*: R6, ADR 0006)
+CoCreateInstance
+CoTaskMemFree
+ShellWindows
+IShellWindows
+IServiceProvider
+SID_STopLevelBrowser
+IShellBrowser
+IShellView
+IFolderView
+IFolderView2
+GetDpiForWindow
+IShellFolder
+IEnumIDList
+CSIDL_DESKTOP
+ShellWindowTypeConstants
+ShellWindowFindWindowOptions
+_SVGIO
+SHGDNF
+StrRetToStr
+S_OK
+ClientToScreen
+// Shortcuts/KnownFolders (R9, R2)
+SHGetKnownFolderPath
+FOLDERID_Desktop
+FOLDERID_PublicDesktop
+FOLDERID_Documents
+FOLDERID_LocalAppData
+// Shortcuts/ShortcutService
+ShellLink
+IShellLinkW
+IPersistFile
+SLGP_FLAGS
+// Shortcuts/ShortcutService.CreateAppsFolderShortcut (R11): Store apps restored to the desktop
+SHParseDisplayName
+ILFree
+// Launch/AppLauncher
+ShellExecuteEx
+SEE_MASK_NOASYNC
+SEE_MASK_FLAG_NO_UI
+// Windowing
+DwmSetWindowAttribute
+DWMWINDOWATTRIBUTE
+DWM_SYSTEMBACKDROP_TYPE
+DWM_WINDOW_CORNER_PREFERENCE
+SetForegroundWindow
+// Windowing/Foreground.AllowAny: a second App instance lets the resident one bring Settings to the front
+AllowSetForegroundWindow
+ASFW_ANY
+// Windowing/CursorPosition (fallback anchor when IFolderView fails, R6)
+GetCursorPos
+// Windowing/MouseButtons: panel stays open while a drag that started outside may still reach it (R3)
+GetAsyncKeyState
+VIRTUAL_KEY
+GetSystemMetrics
+// Windowing/WindowPlacement (panel placed in physical pixels, R1)
+SetWindowPos
+// Icons/IconExtractor (RF-02): shell image of a .lnk/.url or shell:AppsFolder\<AUMID>
+SHCreateItemFromParsingName
+IShellItem
+IShellItemImageFactory
+SIIGBF
+CreateCompatibleDC
+DeleteDC
+DeleteObject
+GetObject
+BITMAP
+GetDIBits
+BITMAPINFO
+DIB_USAGE
+BI_COMPRESSION
+// Icons/ShellNotify (R8)
+SHChangeNotify
+SHCNE_ID
+SHCNF_FLAGS
+// Packaging/PackageIdentity (RF-13): StartupTask only exists with package identity
+GetCurrentPackageFullName
+WIN32_ERROR

@@ -1,0 +1,15 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Tukifold.Core/Tukifold.Core.csproj" />
+    <Project Path="src/Tukifold.Shell/Tukifold.Shell.csproj" />
+    <Project Path="src/Tukifold.App/Tukifold.App.csproj" />
+    <Project Path="src/Tukifold.Launcher/Tukifold.Launcher.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Tukifold.Core.Tests/Tukifold.Core.Tests.csproj" />
+    <Project Path="tests/Tukifold.Shell.Tests/Tukifold.Shell.Tests.csproj" />
+  </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/GridProbe/GridProbe.csproj" />
+  </Folder>
+</Solution>

@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Package
+  xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+  xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+  xmlns:uap3="http://schemas.microsoft.com/appx/manifest/uap/windows10/3"
+  xmlns:desktop="http://schemas.microsoft.com/appx/manifest/desktop/windows10"
+  xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+  IgnorableNamespaces="uap uap3 desktop rescap">
+
+  <!--
+    PROVISIONAL: Name and Publisher below are placeholders. Before creating the .msixupload, replace them with the
+    values of the app reserved in Partner Center (Product identity: Package/Identity/Name, Package/Identity/Publisher).
+    In Visual Studio: Package.appxmanifest > Packaging > Choose Certificate, or Project > Publish > Associate App with
+    the Store, which rewrites this element. The Store requires Version with revision 0 (x.y.z.0).
+    Do not add ProcessorArchitecture: the packaging project fills it in for each platform.
+  -->
+  <Identity
+    Name="Tukicoders.Tukifold.Provisional"
+    Publisher="CN=Deskfold-Provisional"
+    Version="1.0.0.0" />
+
+  <Properties>
+    <DisplayName>Tukifold</DisplayName>
+    <!-- PROVISIONAL: replace with the publisher display name registered in Partner Center. -->
+    <PublisherDisplayName>Tukicoders (provisional)</PublisherDisplayName>
+    <Logo>Images\StoreLogo.png</Logo>
+  </Properties>
+
+  <Dependencies>
+    <!-- Windows 11 (22000) or later; tested up to 24H2 (26100). -->
+    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.22000.0" MaxVersionTested="10.0.26100.0" />
+  </Dependencies>
+
+  <Resources>
+    <Resource Language="es-ES" />
+    <Resource Language="en-US" />
+  </Resources>
+
+  <Applications>
+
+    <!-- Resident process: tray icon, panel, settings. Starts at sign-in through the startup task (RF-13, R13). -->
+    <Application Id="App" Executable="Tukifold.App\App.exe" EntryPoint="Windows.FullTrustApplication">
+      <uap:VisualElements
+        DisplayName="Tukifold"
+        Description="Tukifold: carpetas de escritorio. Agrupa tus accesos directos en carpetas estilo Android."
+        BackgroundColor="transparent"
+        Square150x150Logo="Images\Square150x150Logo.png"
+        Square44x44Logo="Images\Square44x44Logo.png">
+        <uap:DefaultTile Wide310x150Logo="Images\Wide310x150Logo.png" />
+      </uap:VisualElements>
+      <Extensions>
+        <!-- Enabled by default; the user can turn it off in Windows Settings > Apps > Startup. TaskId must equal PackageManifestNames.StartupTaskId. -->
+        <desktop:Extension Category="windows.startupTask" Executable="Tukifold.App\App.exe" EntryPoint="Windows.FullTrustApplication">
+          <desktop:StartupTask TaskId="TukifoldStartup" Enabled="true" DisplayName="Tukifold" />
+        </desktop:Extension>
+      </Extensions>
+    </Application>
+
+    <!--
+      Second application whose only job is to own the execution alias of Launcher.exe (R2, ADR 0005). An alias must
+      point at the Executable of the Application that declares it, and App's Executable is App.exe, so the launcher
+      needs its own Application. AppListEntry="none" keeps it out of the Start menu.
+    -->
+    <Application Id="Launcher" Executable="Tukifold.App\Launcher.exe" EntryPoint="Windows.FullTrustApplication">
+      <uap:VisualElements
+        DisplayName="Tukifold Launcher"
+        Description="Lanzador de carpetas de Tukifold"
+        BackgroundColor="transparent"
+        Square150x150Logo="Images\Square150x150Logo.png"
+        Square44x44Logo="Images\Square44x44Logo.png"
+        AppListEntry="none" />
+      <Extensions>
+        <!-- Alias must equal LauncherLocator.ExecutionAliasFileName. -->
+        <uap3:Extension Category="windows.appExecutionAlias" Executable="Tukifold.App\Launcher.exe" EntryPoint="Windows.FullTrustApplication">
+          <uap3:AppExecutionAlias>
+            <desktop:ExecutionAlias Alias="tukifold.exe" />
+          </uap3:AppExecutionAlias>
+        </uap3:Extension>
+      </Extensions>
+    </Application>
+
+  </Applications>
+
+  <Capabilities>
+    <!-- The only capability. No network capabilities in v1.0 (RNF-07, ADR 0010). See docs/store/runfulltrust-justification.md. -->
+    <rescap:Capability Name="runFullTrust" />
+  </Capabilities>
+</Package>

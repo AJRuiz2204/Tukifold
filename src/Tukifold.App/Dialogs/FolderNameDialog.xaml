@@ -1,0 +1,28 @@
+<Window x:Class="Tukifold.App.Dialogs.FolderNameDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:Tukifold.App.Dialogs"
+        SizeToContent="WidthAndHeight"
+        ResizeMode="NoResize"
+        WindowStartupLocation="CenterScreen"
+        ShowInTaskbar="True"
+        Topmost="True"
+        UseLayoutRounding="True">
+    <StackPanel Margin="16">
+        <Label x:Name="PromptLabel"
+               Content="_Nombre de la carpeta:"
+               Target="{Binding ElementName=NameBox}"
+               Padding="0,0,0,6" />
+        <TextBox x:Name="NameBox"
+                 MinWidth="320"
+                 Padding="4,3"
+                 MaxLength="{x:Static local:FolderNameDialog.MaxNameLength}"
+                 AutomationProperties.LabeledBy="{Binding ElementName=PromptLabel}" />
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
+            <Button x:Name="OkButton" Content="Aceptar" IsDefault="True" MinWidth="88" Padding="12,4"
+                    AutomationProperties.HelpText="Guarda el nombre de la carpeta" />
+            <Button Content="Cancelar" IsCancel="True" MinWidth="88" Padding="12,4" Margin="8,0,0,0"
+                    AutomationProperties.HelpText="Cierra sin cambiar nada" />
+        </StackPanel>
+    </StackPanel>
+</Window>

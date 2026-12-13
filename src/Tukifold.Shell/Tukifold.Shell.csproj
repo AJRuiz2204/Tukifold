@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <!--
+      Sin IsAotCompatible: el interop COM que genera CsWin32 con marshaling (CoCreateInstance con object, interfaces
+      [ComImport]) dispara IL2050 en los analizadores de trimming. Shell nunca se publica con NativeAOT ni recortado:
+      el único proyecto NativeAOT es Launcher y por ADR 0011 no referencia Shell.
+    -->
+    <!--
+      IShellBrowser, IShellView y ShellExecuteEx usan estructuras cuyo empaquetado cambia entre x86 y 64 bits
+      (TBBUTTON, SHELLEXECUTEINFOW), y CsWin32 no las genera para AnyCPU. Windows 11 es solo de 64 bits y x64/ARM64
+      comparten esos layouts; Tukifold no se distribuye para x86.
+    -->
+    <CsWin32PlatformTarget>x64</CsWin32PlatformTarget>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Windows.CsWin32" PrivateAssets="all" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Tukifold.Core\Tukifold.Core.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,263 @@
+<ui:FluentWindow x:Class="Tukifold.App.Settings.SettingsWindow"
+                 xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                 xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+                 xmlns:settings="clr-namespace:Tukifold.App.Settings"
+                 Title="Ajustes de Tukifold"
+                 AutomationProperties.Name="Ajustes de Tukifold"
+                 Width="760"
+                 Height="680"
+                 MinWidth="520"
+                 MinHeight="420"
+                 WindowStartupLocation="CenterScreen"
+                 ExtendsContentIntoTitleBar="True"
+                 WindowBackdropType="Mica"
+                 WindowCornerPreference="Round"
+                 UseLayoutRounding="True">
+    <!--
+      Los diccionarios de WPF-UI (tema y controles) los agrega SettingsWindow.xaml.cs a esta ventana, no a la
+      aplicación: así sus estilos implícitos no tocan el panel ni el diálogo de nombre, y se liberan al cerrar
+      Ajustes (RNF-02).
+    -->
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <ui:TitleBar Grid.Row="0" Title="Ajustes de Tukifold" ShowMaximize="False" />
+
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel Margin="24,4,24,24">
+                <StackPanel.Resources>
+                    <!-- Sin BasedOn: el color de texto sale de los pinceles de WPF-UI del tema activo -->
+                    <Style x:Key="Section" TargetType="TextBlock">
+                        <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
+                        <Setter Property="FontSize" Value="20" />
+                        <Setter Property="FontWeight" Value="SemiBold" />
+                        <Setter Property="Margin" Value="0,20,0,8" />
+                        <Setter Property="AutomationProperties.HeadingLevel" Value="Level1" />
+                    </Style>
+                    <Style x:Key="Hint" TargetType="TextBlock">
+                        <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
+                        <Setter Property="TextWrapping" Value="Wrap" />
+                        <Setter Property="Margin" Value="0,2,0,0" />
+                    </Style>
+                    <Style x:Key="RowTitle" TargetType="TextBlock">
+                        <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
+                        <Setter Property="FontWeight" Value="SemiBold" />
+                        <Setter Property="TextWrapping" Value="Wrap" />
+                    </Style>
+                    <Style x:Key="Label" TargetType="TextBlock">
+                        <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
+                        <Setter Property="VerticalAlignment" Value="Center" />
+                    </Style>
+                </StackPanel.Resources>
+
+                <!-- Aviso si folders.json está protegido por estar dañado -->
+                <settings:AccessibleInfoBar Style="{StaticResource {x:Type ui:InfoBar}}"
+                            Title="folders.json no se pudo leer"
+                            Message="Tukifold no lo va a sobrescribir. Corrígelo a mano y usa &quot;Recargar carpetas&quot; en la bandeja, o importa una configuración válida en Datos (se guarda antes una copia del archivo actual)."
+                            Severity="Warning"
+                            IsClosable="False"
+                            IsOpen="{Binding IsReadOnly}"
+                            AutomationProperties.LiveSetting="Assertive"
+                            Margin="0,8,0,0" />
+
+                <!-- General -->
+                <TextBlock Style="{StaticResource Section}" Text="General" />
+
+                <ui:Card Margin="0,0,0,4" Padding="16,12">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Margin="0,0,16,0">
+                            <TextBlock x:Name="StartupLabel" Style="{StaticResource RowTitle}" Text="Iniciar con Windows" />
+                            <TextBlock x:Name="StartupHint" Style="{StaticResource Hint}" Text="{Binding StartupDescription}" />
+                            <ui:HyperlinkButton Content="Abrir Configuración › Aplicaciones › Inicio"
+                                                Command="{Binding OpenStartupSettingsCommand}"
+                                                Padding="0,4"
+                                                Visibility="{Binding ShowStartupSettingsLink, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                        </StackPanel>
+                        <ui:ToggleSwitch Grid.Column="1"
+                                         VerticalAlignment="Center"
+                                         IsChecked="{Binding StartupIsOn}"
+                                         IsEnabled="{Binding StartupCanChange}"
+                                         AutomationProperties.LabeledBy="{Binding ElementName=StartupLabel}"
+                                         AutomationProperties.HelpText="{Binding StartupDescription}" />
+                    </Grid>
+                </ui:Card>
+
+                <ui:Card Margin="0,0,0,4" Padding="16,12">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Margin="0,0,16,0">
+                            <TextBlock x:Name="ThemeLabel" Style="{StaticResource RowTitle}" Text="Tema" />
+                            <TextBlock Style="{StaticResource Hint}"
+                                       Text="Colores del panel y de esta ventana. El color de acento y el contraste alto siempre siguen a Windows." />
+                        </StackPanel>
+                        <ComboBox Grid.Column="1"
+                                  MinWidth="200"
+                                  VerticalAlignment="Center"
+                                  ItemsSource="{Binding ThemeChoices}"
+                                  SelectedItem="{Binding SelectedTheme}"
+                                  DisplayMemberPath="Label"
+                                  AutomationProperties.LabeledBy="{Binding ElementName=ThemeLabel}" />
+                    </Grid>
+                </ui:Card>
+
+                <!-- Carpetas -->
+                <Grid Margin="0,20,0,8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Style="{StaticResource Section}" Margin="0" VerticalAlignment="Center" Text="Carpetas" />
+                    <ui:Button Grid.Column="1"
+                               Content="Nueva carpeta…"
+                               Appearance="Primary"
+                               Command="{Binding NewFolderCommand}"
+                               AutomationProperties.HelpText="Crea una carpeta en el escritorio" />
+                </Grid>
+
+                <TextBlock Style="{StaticResource Hint}"
+                           Margin="0,0,0,8"
+                           Visibility="{Binding HasNoFolders, Converter={StaticResource BooleanToVisibilityConverter}}"
+                           Text="Todavía no hay carpetas. Crea una y arrastra accesos directos del escritorio encima." />
+
+                <ItemsControl ItemsSource="{Binding Folders}" Focusable="False" AutomationProperties.Name="Carpetas">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="{x:Type settings:FolderSettingsRow}">
+                            <ui:Card Margin="0,0,0,4" Padding="16,12" AutomationProperties.Name="{Binding Name}">
+                                <StackPanel>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Margin="0,0,16,0">
+                                            <TextBlock Style="{StaticResource RowTitle}" Text="{Binding Name}" />
+                                            <TextBlock Style="{StaticResource Hint}" Text="{Binding Summary}" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                            <ui:Button Content="Renombrar…"
+                                                       Command="{Binding RenameCommand}"
+                                                       AutomationProperties.Name="{Binding Name, StringFormat='Renombrar {0}'}" />
+                                            <ui:Button Content="Eliminar…"
+                                                       Margin="8,0,0,0"
+                                                       Command="{Binding DeleteCommand}"
+                                                       AutomationProperties.Name="{Binding Name, StringFormat='Eliminar {0}'}"
+                                                       AutomationProperties.HelpText="Devuelve sus accesos directos al escritorio y quita la carpeta" />
+                                        </StackPanel>
+                                    </Grid>
+
+                                    <WrapPanel Margin="0,12,0,0" Orientation="Horizontal">
+                                        <ui:ToggleSwitch Content="Tamaño fijo"
+                                                         IsChecked="{Binding IsFixed}"
+                                                         VerticalAlignment="Center"
+                                                         Margin="0,0,24,0"
+                                                         AutomationProperties.Name="{Binding Name, StringFormat='Tamaño fijo del panel de {0}'}"
+                                                         AutomationProperties.HelpText="Desactivado, el panel crece según la cantidad de apps" />
+                                        <TextBlock Style="{StaticResource Label}" Text="Columnas" Margin="0,0,8,0" />
+                                        <ui:NumberBox Width="130"
+                                                      Minimum="1"
+                                                      Maximum="{x:Static settings:FolderSettingsRow.MaxColumns}"
+                                                      SmallChange="1"
+                                                      LargeChange="1"
+                                                      MaxDecimalPlaces="0"
+                                                      Value="{Binding Columns, Mode=TwoWay}"
+                                                      IsEnabled="{Binding IsFixed}"
+                                                      AutomationProperties.Name="{Binding Name, StringFormat='Columnas del panel de {0}'}" />
+                                        <TextBlock Style="{StaticResource Label}" Text="Filas" Margin="16,0,8,0" />
+                                        <ui:NumberBox Width="130"
+                                                      Minimum="1"
+                                                      Maximum="{x:Static settings:FolderSettingsRow.MaxRows}"
+                                                      SmallChange="1"
+                                                      LargeChange="1"
+                                                      MaxDecimalPlaces="0"
+                                                      Value="{Binding Rows, Mode=TwoWay}"
+                                                      IsEnabled="{Binding IsFixed}"
+                                                      AutomationProperties.Name="{Binding Name, StringFormat='Filas del panel de {0}'}" />
+                                    </WrapPanel>
+                                </StackPanel>
+                            </ui:Card>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <!-- Datos -->
+                <TextBlock Style="{StaticResource Section}" Text="Datos" />
+
+                <ui:Card Margin="0,0,0,4" Padding="16,12">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Margin="0,0,16,0">
+                            <TextBlock Style="{StaticResource RowTitle}" Text="Configuración" />
+                            <TextBlock Style="{StaticResource Hint}"
+                                       Text="Exporta tus carpetas y ajustes a un archivo JSON, o impórtalos. Importar reemplaza la configuración actual después de guardar una copia de seguridad; los accesos directos de Documentos no se tocan." />
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                            <ui:Button Content="Exportar…" Command="{Binding ExportCommand}" />
+                            <ui:Button Content="Importar…" Margin="8,0,0,0" Command="{Binding ImportCommand}" />
+                        </StackPanel>
+                    </Grid>
+                </ui:Card>
+
+                <ui:Card Margin="0,0,0,4" Padding="16,12">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Margin="0,0,16,0">
+                            <TextBlock Style="{StaticResource RowTitle}" Text="Restaurar escritorio" />
+                            <TextBlock Style="{StaticResource Hint}"
+                                       Text="Devuelve todos los accesos directos al escritorio y quita las carpetas. Hazlo antes de desinstalar Tukifold: Windows no avisa a la app al desinstalarla." />
+                        </StackPanel>
+                        <ui:Button Grid.Column="1"
+                                   VerticalAlignment="Center"
+                                   Content="Restaurar escritorio…"
+                                   Command="{Binding RestoreDesktopCommand}" />
+                    </Grid>
+                </ui:Card>
+
+                <!-- Acerca de -->
+                <TextBlock Style="{StaticResource Section}" Text="Acerca de" />
+
+                <ui:Card Margin="0,0,0,4" Padding="16,12">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource RowTitle}">
+                            <Run Text="Tukifold" />
+                            <Run Text="{Binding Version, Mode=OneTime}" />
+                        </TextBlock>
+                        <TextBlock Style="{StaticResource Hint}"
+                                   Text="Carpetas de escritorio estilo Android para Windows 11. Sin telemetría: ningún dato sale de tu equipo." />
+
+                        <TextBlock Style="{StaticResource RowTitle}" Margin="0,12,0,0" Text="Tus accesos directos" />
+                        <TextBlock Style="{StaticResource Hint}"
+                                   Text="Los accesos que metes en una carpeta se guardan aquí, fuera de la app, para que no se pierdan si desinstalas Tukifold." />
+                        <ui:HyperlinkButton Padding="0,4"
+                                            Command="{Binding OpenShortcutsDirectoryCommand}"
+                                            Content="{Binding ShortcutsDirectory, Mode=OneTime}"
+                                            AutomationProperties.Name="Abrir la carpeta de accesos directos en el Explorador" />
+
+                        <TextBlock Style="{StaticResource RowTitle}" Margin="0,12,0,0" Text="Datos de Tukifold" />
+                        <TextBlock Style="{StaticResource Hint}" Text="Configuración (folders.json), íconos de carpeta y logs." />
+                        <ui:HyperlinkButton Padding="0,4"
+                                            Command="{Binding OpenDataDirectoryCommand}"
+                                            Content="{Binding DataFilePath, Mode=OneTime}"
+                                            AutomationProperties.Name="Abrir la carpeta de datos de Tukifold en el Explorador" />
+                    </StackPanel>
+                </ui:Card>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</ui:FluentWindow>

@@ -5,6 +5,10 @@ Formato: Keep a Changelog. Versionado: SemVer.
 
 ## [Unreleased]
 
+## [0.5.0-alpha.1] - 2026-12-12
+
+Primera versión pública del código. F0–F4 escritas y compilando, sin validar todavía en Windows; F5 (Store) pendiente.
+
 ### Added
 - Documentación inicial: PRD, arquitectura, riesgos, ADR 0001–0010.
 - Estructura de solución con Core, Shell, App, Launcher y Package.

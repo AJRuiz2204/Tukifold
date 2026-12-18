@@ -61,7 +61,7 @@ Partner Center > la app > Gestión de productos > Identidad del producto.
 
 Hacerlo con el paquete instalado, no solo con `dotnet run`.
 
-- [ ] Generar un paquete de prueba firmado (Visual Studio > Package > Publish > Create App Packages > Sideloading, con certificado de prueba) e instalarlo.
+- [ ] Antes de sustituir la identidad provisional, ejecutar `.\tools\Build-Installer.ps1 -SignForTesting` y seguir la [guía de firma e instalación de prueba](../../src/Tukifold.Package/README.md#firma-e-instalación-de-prueba). Con la identidad definitiva, usar Visual Studio > Package > Publish > Create App Packages > Sideloading con un certificado cuyo sujeto coincida con el editor.
 - [ ] El alias `tukifold.exe` existe en `%LOCALAPPDATA%\Microsoft\WindowsApps` (R2). Probar una carpeta nueva: su `.lnk` debe apuntar a ese alias y abrir el panel; actualizar el paquete a una versión superior y comprobar que la carpeta sigue abriendo.
 - [ ] Soltar archivos sobre un `.lnk` cuyo destino es el alias pasa las rutas (R3, casilla de F0 pendiente). Si no, documentar que solo se agrega soltando sobre el panel.
 - [ ] Inicio con Windows: Ajustes muestra el interruptor activo y Configuración > Aplicaciones > Inicio lista "Tukifold"; cerrar sesión y entrar arranca el proceso en la bandeja sin abrir Ajustes (R13).

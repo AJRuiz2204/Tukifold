@@ -10,6 +10,20 @@ Carpetas de escritorio estilo Android para Windows 11. Un ícono del escritorio 
 - .NET SDK 10.0.x (`global.json`)
 - Visual Studio 2026 con carga "Desarrollo de escritorio .NET" y herramientas MSIX (solo para empaquetar)
 
+## Generar e instalar el MSIX de prueba
+
+Para compilar en Windows 11 x64 también necesitás el SDK de Windows 10.0.26100.0 y las herramientas de C++ para NativeAOT. Abrí PowerShell en la raíz del repositorio y ejecutá el siguiente comando.
+
+```powershell
+.\tools\Build-Installer.ps1 -SignForTesting
+```
+
+La primera vez, el comando crea un certificado autofirmado de prueba en tu usuario y firma el instalador. En las siguientes compilaciones reutiliza el certificado mientras esté vigente. La clave privada queda en tu equipo. Para ver qué haría sin crear nada, agregá `-WhatIf`.
+
+Vas a encontrar el instalador `.msix` y el certificado público `.cer` en una subcarpeta de `artifacts\msix\Tukifold-x64-test\`. En cada equipo de prueba, **verificá el certificado antes de confiar en él**. Seguí la [guía de firma e instalación](src/Tukifold.Package/README.md#firma-e-instalación-de-prueba) para comprobar los hashes, importar el certificado en **Personas de confianza** e instalar Tukifold.
+
+Para distribuir la app al público por GitHub hace falta una firma de confianza para los equipos de destino. Si la publicás en Microsoft Store, [la Store firma el paquete](docs/store/submission-checklist.md). Reservá el certificado autofirmado para pruebas controladas.
+
 ## Estructura
 
 | Ruta | Qué es |

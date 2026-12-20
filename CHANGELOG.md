@@ -5,6 +5,10 @@ Formato: Keep a Changelog. Versionado: SemVer.
 
 ## [Unreleased]
 
+### Added
+- Prueba F6 con el escritorio redirigido a OneDrive (R9, #6): procedimiento paso a paso y plantilla de reporte en el README (ruta real con `GetFolderPath('Desktop')`, el `.lnk` debe aparecer ahí y no en el perfil, agregar/sacar/restaurar de F3 con lista antes/después, y revisión de `[ERR]`/`[WRN]` en el log) y en la matriz de pruebas. La auditoría confirma que no hacía falta código productivo: todo el escritorio se resuelve ya con `SHGetKnownFolderPath(FOLDERID_Desktop)`. Sonda de integración manual `FolderShortcut_CreatesAndRemovesOnTheRedirectedDesktop` en `Tukifold.Shell.Tests` (crea y borra un `.lnk` de sonda en el escritorio real; se salta si no hay redirección) y prueba en Core de que, con el escritorio en OneDrive, un acceso del antiguo `Desktop` del perfil se clasifica como `Other` (se copia, no se mueve).
+- El ejemplo de `GridProbe` para crear un `.lnk` en el escritorio usa ahora la ruta real (`GetFolderPath('Desktop')`) en vez de `%USERPROFILE%\Desktop`.
+
 ## [0.5.0-alpha.1] - 2026-12-12
 
 Primera versión pública del código. F0–F4 escritas y compilando, sin validar todavía en Windows; F5 (Store) pendiente.

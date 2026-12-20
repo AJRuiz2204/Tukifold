@@ -5,6 +5,7 @@ namespace Tukifold.Core.Tests;
 public sealed class ShortcutDropTests
 {
     private const string Desktop = @"C:\Users\ale\OneDrive\Escritorio";
+    private const string ProfileDesktop = @"C:\Users\ale\Desktop";
     private const string PublicDesktop = @"C:\Users\Public\Desktop";
     private const string StorageRoot = @"C:\Users\ale\Documents\Tukifold";
 
@@ -35,6 +36,19 @@ public sealed class ShortcutDropTests
     public void Origin_IsOtherWhenTheKnownFoldersAreUnknown()
     {
         Assert.Equal(ShortcutOrigin.Other, ShortcutDrop.ClassifyOrigin(Desktop + @"\Steam.lnk", null, null));
+    }
+
+    /// <remarks>
+    /// F6/R9: with Known Folder Move the real desktop is the OneDrive folder, so a shortcut left under the old
+    /// profile <c>Desktop</c> is not on the user's desktop and must be copied, never moved.
+    /// </remarks>
+    [Fact]
+    public void Origin_ProfileDesktopIsOtherWhenDesktopIsRedirectedToOneDrive()
+    {
+        Assert.Equal(ShortcutOrigin.Other, ShortcutDrop.ClassifyOrigin(ProfileDesktop + @"\Steam.lnk", Desktop, PublicDesktop));
+        Assert.False(ShortcutDrop.ShouldMove(ShortcutDrop.ClassifyOrigin(ProfileDesktop + @"\Steam.lnk", Desktop, PublicDesktop)));
+        Assert.Equal(ShortcutOrigin.UserDesktop, ShortcutDrop.ClassifyOrigin(Desktop + @"\Steam.lnk", Desktop, PublicDesktop));
+        Assert.True(ShortcutDrop.ShouldMove(ShortcutDrop.ClassifyOrigin(Desktop + @"\Steam.lnk", Desktop, PublicDesktop)));
     }
 
     /// <remarks>Copying is what keeps the file if the redirection is odd.</remarks>

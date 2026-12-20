@@ -105,7 +105,7 @@ Para cada caso: la esquina del panel coincide con la celda de la carpeta sin des
 | F3 | Renombrar desde la bandeja o Ajustes | Cambian el `.lnk` y `Documentos\Tukifold\<Carpeta>` | P0 | U | |
 | F4 | Renombrar el `.lnk` a mano en el escritorio (R12) | Sigue abriendo; tras recargar, se reencuentra por GUID | P0 | U | |
 | F5 | Eliminar la carpeta | Los accesos vuelven al escritorio; no se pierde ninguno | P0 | U | |
-| F6 | Escritorio redirigido a OneDrive (R9) | El `.lnk` se crea en el escritorio real | P1 | U | |
+| F6 | Escritorio redirigido a OneDrive (R9) | Crear carpeta desde la bandeja (README, "Probar F6"); agregar, sacar y restaurar según F3; lista antes/después del escritorio real | El `.lnk` aparece en el escritorio real (OneDrive) y no en `%USERPROFILE%\Desktop`; nada se duplica ni se pierde; sin `[ERR]`/`[WRN]` nuevos en el log | P1 | U | |
 | F7 | Ícono 2×2 (R8) | Muestra las 4 primeras apps y se actualiza al agregar o reordenar | P0 | U | |
 
 ## 7. Agregar, sacar y reordenar (F3, R3, R10, R14)
@@ -162,7 +162,7 @@ Para cada caso: la esquina del panel coincide con la celda de la carpeta sin des
 | L5 | Necesita cerrar sesión | 2026-11-11 |
 | P7 | Necesita suspender el equipo | 2026-11-11 |
 | K2 | Narrador: hay que escucharlo | 2026-11-11 |
-| F6 | Escritorio redirigido a OneDrive; opcional | 2026-11-11 u omitir |
+| F6 | Escritorio redirigido a OneDrive; opcional. Procedimiento en README ("Probar F6"); sonda `FolderShortcut_CreatesAndRemovesOnTheRedirectedDesktop` en `Tukifold.Shell.Tests` | 2026-11-11 u omitir |
 | A7 | WACK necesita ejecutarse como administrador | 2026-11-11 |
 | D4 | Copiar un acceso al escritorio público necesita administrador | 2026-11-11 |
 | X4 | Cancelar el UAC necesita una mano | 2026-11-11 |

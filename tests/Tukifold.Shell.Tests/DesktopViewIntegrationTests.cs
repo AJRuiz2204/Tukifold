@@ -71,6 +71,47 @@ public sealed class DesktopViewIntegrationTests
         Assert.EndsWith(@"Microsoft\WindowsApps\Launcher.exe", KnownFolders.ExecutionAliasPath("Launcher.exe"), StringComparison.OrdinalIgnoreCase);
     }
 
+    /// <remarks>
+    /// F6/R9: creates a probe folder shortcut on the real desktop and removes it again. Skipped unless the desktop
+    /// is redirected away from the profile <c>Desktop</c> folder (for example to OneDrive by Known Folder Move), so
+    /// the icon only flashes on a machine that volunteered for this manual test.
+    /// </remarks>
+    [Fact]
+    public void FolderShortcut_CreatesAndRemovesOnTheRedirectedDesktop()
+    {
+        string desktop = KnownFolders.Desktop;
+        string profileDesktop = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
+            "Desktop");
+        Assert.SkipWhen(
+            string.Equals(
+                Path.TrimEndingDirectorySeparator(desktop),
+                Path.TrimEndingDirectorySeparator(profileDesktop),
+                StringComparison.OrdinalIgnoreCase),
+            $"Desktop is not redirected from the profile folder: {desktop}");
+
+        Guid folderId = Guid.NewGuid();
+        string lnkPath = Path.Combine(desktop, $"Tukifold F6 probe {folderId:N}.lnk");
+        try
+        {
+            ShortcutService service = new();
+            string target = Path.Combine(Environment.SystemDirectory, "cmd.exe");
+
+            service.CreateFolderShortcut(lnkPath, target, LaunchArguments.ForShortcut(folderId), null, "Tukifold F6 probe");
+
+            Assert.True(File.Exists(lnkPath), lnkPath);
+            Assert.False(File.Exists(Path.Combine(profileDesktop, Path.GetFileName(lnkPath))));
+            Assert.Equal(folderId, ShortcutService.TryGetFolderId(service.Read(lnkPath)));
+        }
+        finally
+        {
+            if (File.Exists(lnkPath))
+            {
+                File.Delete(lnkPath);
+            }
+        }
+    }
+
     [Fact]
     public void FolderShortcut_RoundTripsThroughDisk()
     {

@@ -126,6 +126,48 @@ Arranca App como en F2 (con `TUKIFOLD_LAUNCHER` en desarrollo) y ten varias carp
 9. **Fallo al lanzar**: borra a mano un `.lnk` de `Documentos\Tukifold\<Carpeta>` y haz clic en esa app: aparece una notificación de la bandeja que lo explica. Cancelar el aviso de UAC de una app de administrador no muestra nada.
 10. **Narrador** (Ctrl+Win+Entrar): en el panel lee el nombre de la carpeta y su ayuda, y cada app como "Steam, 1 de 7"; en Ajustes, cada interruptor, cuadro y botón tiene nombre.
 
+## Probar F6 en Windows (escritorio en OneDrive)
+
+Si tienes activada en OneDrive la copia de seguridad del Escritorio, el escritorio real no es `C:\Users\<usuario>\Desktop` sino la carpeta de OneDrive (R9). Tukifold siempre resuelve la ruta real con `FOLDERID_Desktop`, así que basta con comprobarlo. No hace falta tocar código.
+
+1. **Comprobar la ruta real** en PowerShell. Debe salir algo como `C:\Users\<usuario>\OneDrive\Escritorio` (el nombre localizado puede variar). Si sale `...\Desktop` del perfil, la redirección no está activa y esta prueba no aplica:
+
+    ```powershell
+    $realDesktop = [Environment]::GetFolderPath('Desktop')
+    $realDesktop
+    Test-Path $realDesktop
+    Get-ChildItem $realDesktop -Filter *.lnk | Select-Object -ExpandProperty Name | Sort-Object > antes.txt
+    ```
+
+2. **Crear una carpeta** arrancando App como en F2 y usando la bandeja → "Nueva carpeta…" con un nombre de prueba que no uses normalmente, por ejemplo `OneDrive F6`. Comprobaciones:
+
+    ```powershell
+    Test-Path (Join-Path $realDesktop 'OneDrive F6.lnk')            # True: está en el escritorio real
+    Test-Path (Join-Path "$env:USERPROFILE\Desktop" 'OneDrive F6.lnk')  # False: no debe aparecer ahí
+    ```
+
+   El ícono también debe verse en el escritorio y el doble clic debe abrir el panel vacío.
+
+3. **Agregar, sacar y restaurar** (los pasos de F3, resumidos): suelta un acceso directo de prueba sobre la carpeta. Desaparece del escritorio real y aparece en `Documentos\Tukifold\OneDrive F6`. Saca una app arrastrándola desde el panel al escritorio: vuelve al escritorio real, sin duplicado en `Documentos\Tukifold`. Después usa "Eliminar carpeta…" (bandeja → "Carpetas" → "OneDrive F6"):
+
+    ```powershell
+    Get-ChildItem $realDesktop -Filter *.lnk | Select-Object -ExpandProperty Name | Sort-Object > despues.txt
+    Compare-Object (gc antes.txt) (gc despues.txt)   # sin diferencias; solo puede cambiar un sufijo " (2)"
+    ```
+
+   Repite con "Restaurar escritorio…" si la carpeta de prueba sigue existiendo. Limpieza: la carpeta `OneDrive F6` y su `.lnk` deben quedar eliminados.
+
+4. **Revisar el log** en busca de `[ERR]` o `[WRN]`. Sin MSIX está en `%LOCALAPPDATA%\Tukifold\logs\tukifold-*.log`; con el paquete MSIX, en la carpeta de datos que muestra Ajustes → Acerca de (ruta de LocalState):
+
+    ```powershell
+    Get-ChildItem "$env:LOCALAPPDATA\Tukifold\logs\tukifold-*.log" -ErrorAction SilentlyContinue |
+      Select-String -Pattern '\[(ERR|WRN)\]'
+    ```
+
+   Como sonda automática hay una prueba de integración manual: `FolderShortcut_CreatesAndRemovesOnTheRedirectedDesktop` en `tests/Tukifold.Shell.Tests`. Crea un `.lnk` de sonda en el escritorio real, lo lee, y lo borra; se salta sola si el escritorio no está redirigido. Se corre a mano en Windows real con `dotnet test --project tests/Tukifold.Shell.Tests`.
+
+5. **Qué reportar** en el issue: versión de Windows (edición y compilación, por ejemplo con `winver` o `(Get-CimInstance Win32_OperatingSystem).Caption` y `.BuildNumber`), la ruta real del escritorio del paso 1, si el `.lnk` apareció ahí y no en el perfil, si agregar/sacar/restaurar perdió o duplicó algo, y cualquier línea `[ERR]` o `[WRN]` del log.
+
 ## Probar F5 en Windows
 
 El paquete MSIX está preparado pero sin validar. Abre `src/Tukifold.Package/Tukifold.Package.wapproj` en Visual Studio (no compila con `dotnet build`), compila `Release|x64` y sigue [`src/Tukifold.Package/README.md`](src/Tukifold.Package/README.md) (qué comprobar del layout) y [`docs/store/submission-checklist.md`](docs/store/submission-checklist.md) (validación del paquete instalado, WACK y envío). Textos de la Store en [`docs/store`](docs/store).

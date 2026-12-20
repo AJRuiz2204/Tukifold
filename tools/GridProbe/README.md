@@ -11,7 +11,7 @@ Nota: las interfaces COM del Shell están declaradas a mano (`ShellCom.cs`) y no
 ```
 dotnet run --project tools/GridProbe -- list
 dotnet run --project tools/GridProbe -- draw "Papelera de reciclaje" cols=5 rows=3
-dotnet run --project tools/GridProbe -- make-alias-lnk notepad.exe "$env:USERPROFILE\Desktop\ProbeNotepad.lnk"
+dotnet run --project tools/GridProbe -- make-alias-lnk notepad.exe "$(Join-Path ([Environment]::GetFolderPath('Desktop')) 'ProbeNotepad.lnk')"
 ```
 
 - `list` (por defecto): imprime el HWND de `SHELLDLL_DefView`, el espaciado (`GetSpacing`) y, por cada ícono, posición en la vista, posición en pantalla (tras `ClientToScreen`), monitor, DPI efectivo y posición en DIP.
